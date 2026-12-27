@@ -22,6 +22,11 @@ with sync_playwright() as p:
     page.locator("#choices button").nth(2).click()
     page.locator("#next").click()
     assert "2/3" in page.locator("#question").inner_text()
+    assert page.locator(".review").count()==3
+    assert page.locator("#progress").get_attribute("aria-valuenow")=="3"
+    assert "सही उत्तर" in page.locator(".review").first.inner_text()
+    page.locator("#lang").click()
+    assert "Correct answer" in page.locator(".review").first.inner_text()
     page.locator("#reset").click()
     assert page.locator("#next").is_disabled()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
