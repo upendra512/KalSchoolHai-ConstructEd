@@ -12,5 +12,7 @@ Human learning outcomes have not been measured; no fabricated user feedback or d
 
 ## New review and release check
 The final screen includes the correct answer and explanation for each question in English or Hindi. The selected response is locked and progress is labeled for assistive technologies.
-Run `node test_logic.cjs && node test_review.cjs`. Both pass locally. The browser smoke test could not launch on the current runner because the Chromium executable is missing; mobile and keyboard verification are still pending.
+Run `node test_logic.cjs && node test_review.cjs`. Both pass locally. The real mobile Chromium browser smoke test passed on [GitHub Actions](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52164007907). Live deployed language switching and answer feedback were also verified.
 See [demo runbook](DEMO_RUNBOOK.md) for a two-minute real recording plan.
+
+[Try the live practice](https://upendra512.github.io/KalSchoolHai-ConstructEd/constructed-practice.html) · [Submission write-up](SUBMISSION_READY.md). Run `python record_demo.py` with Playwright Chromium installed to record the automated browser walkthrough (not human feedback).
