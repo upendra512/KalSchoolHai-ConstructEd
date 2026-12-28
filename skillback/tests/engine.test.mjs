@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {DOMAINS,FAMILIES,PHASES,choicesFor} from '../content.mjs';
-import {fresh,createSession,taskFor,nextTask,recoveryTask,submit,saveDraft,score,summary,recommend,due,nextReview,DAY,assistance,advise,exportData,validateEvidence,cohort,csv,loadState,storeState,STORE} from '../engine.mjs';
+import {fresh,createSession,taskFor,nextTask,recoveryTask,submit,saveDraft,score,summary,recommend,due,nextReview,DAY,assistance,advise,boundedPrompt,exportData,validateEvidence,cohort,csv,loadState,storeState,STORE} from '../engine.mjs';
 const base=1000000;
 function ans(s,p,i,{correct=true,level=0,external=false,now=base+10,confidence=75}={}){
  const t=taskFor(s,p,i);return submit(s,{phase:p,index:i,choice:correct?t.answer:t.choices.find(c=>c!==t.answer),level,external,confidence,elapsed:1000},now);
@@ -55,3 +55,7 @@ test('CSV omits free text, includes assistance',()=>{const x=csv({...fresh(),ses
 test('storage round-trip retains evidence',()=>{let data;const st={setItem:(k,v)=>{data=v},getItem:()=>data};const state={...fresh(),sessions:[run()]};assert.equal(storeState(st,state),true);assert.equal(summary(loadState(st).sessions[0]).gap,0)});
 test('corrupt storage fails safely',()=>assert.deepEqual(loadState({getItem:()=>'{bad'}),fresh()));
 test('storage quota failure reported',()=>assert.equal(storeState({setItem:()=>{throw Error('quota')}},fresh()),false));
+
+test('bounded prompt refuses prohibited AI',()=>assert.equal(boundedPrompt('task','goal',false),null));
+test('bounded prompt asks for hints and preserves learner attempt',()=>{const p=boundedPrompt('loops','debugging',true,'I ran one test');assert.ok(p.includes('I ran one test')&&p.includes('Do not produce a final answer'));assert.equal(boundedPrompt('','x',true),null)});
+test('chronological evidence rejects reverse timestamps',()=>{let s=ans(createSession('number',base,1),'baseline',0);assert.throws(()=>ans(s,'baseline',1,{now:base+1}))});
