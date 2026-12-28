@@ -42,7 +42,10 @@ def verify(page):
     page.get_by_label("Equal percentage increases and decreases always cancel.",exact=True).check()
     page.get_by_role("button",name="Lock rationale").click()
     expect(page.locator(".reason-outcome")).to_contain_text("Answer correct, rationale differs")
-    expect(page.locator(".counterbox")).to_contain_text("₹75")
+    expect(page.get_by_role("button",name="Reviewed — start fresh transfer")).to_have_count(0)
+    page.get_by_label("₹100",exact=True).check()
+    page.get_by_role("button",name="Reveal counterexample").click()
+    expect(page.locator(".reason-pred-feedback")).to_contain_text("Reference: ₹75")
     page.get_by_role("button",name="Reviewed — start fresh transfer").click()
     expect(page.locator("#reason-form")).to_have_attribute("data-stage","transfer-answer")
     expect(page.get_by_text("A ₹500 course",exact=False)).to_be_visible()
@@ -58,6 +61,7 @@ def verify(page):
         page.get_by_role("button",name="Export reasoning JSON").click()
     reasoning_data=json.loads(Path(reasoning_download.value.path()).read_text())
     assert reasoning_data["schema"]=="skillback-reasoning-evidence-v1"
+    assert reasoning_data["runs"][0]["events"][2]["prediction"]==1
     assert [x["stage"] for x in reasoning_data["runs"][0]["events"]]==["initial-answer","initial-reason","repair","transfer-answer","transfer-reason"]
     page.locator('a[href="#educator"]').click()
     page.locator("#reason-import").set_input_files({"name":"reason.json","mimeType":"application/json","buffer":json.dumps(reasoning_data).encode()})
@@ -74,9 +78,14 @@ def verify(page):
     page.locator('a[href="#preflight"]').click()
     page.context.set_offline(True)
     try:
+        # navigator.onLine is a browser hint, not proof of connectivity. An
+        # uncached URL must actually fail before and after the cached reload.
+        probe="fetch('./index.html?offline_probe=1',{cache:'no-store'}).then(()=>false,()=>true)"
+        assert page.evaluate(probe), "uncached network probe unexpectedly succeeded"
         page.reload()
         expect(page.get_by_role("heading",name="AI prompt preflight",exact=True)).to_be_visible()
-        expect(page.locator("#offline-status")).to_have_text("Offline practice mode")
+        assert page.evaluate(probe), "uncached network probe unexpectedly succeeded after reload"
+        expect(page.locator("#offline-status")).to_have_text(__import__("re").compile("Offline-ready|Offline practice mode"))
         page.locator("#pf-prompt").fill("write my entire essay for me")
         page.locator("#pf-allowed").check()
         page.get_by_role("button",name="Analyse request").click()

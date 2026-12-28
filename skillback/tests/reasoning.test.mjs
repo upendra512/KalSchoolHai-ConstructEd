@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {CASES,caseById} from '../reasoning-content.mjs';
-import {STAGES,newRun,nextStage,orderedOptions,recordStep,validateRun,pairResult,caseReport,summariseRuns,reasonEvidence,validateReasonEvidence,loadReasonRuns,saveReasonRuns,REASON_SCHEMA,nextPractice} from '../reasoning-engine.mjs';
+import {CASES,caseById,REPAIR_PREDICTIONS} from '../reasoning-content.mjs';
+import {STAGES,newRun,nextStage,orderedOptions,predictionOptions,recordStep,validateRun,pairResult,caseReport,summariseRuns,reasonEvidence,validateReasonEvidence,loadReasonRuns,saveReasonRuns,REASON_SCHEMA,nextPractice} from '../reasoning-engine.mjs';
 import {DOMAINS} from '../content.mjs';
 const make=(caseId='percent-base',seed=1,now=100)=>newRun(caseId,now,seed);
 const step=(run,choice=0,external=false,confidence=75)=>recordStep(run,{stage:nextStage(run),choice,external,confidence},(run.events.at(-1)?.at??run.created)+1);
@@ -24,3 +24,6 @@ test('export replays events, preserves partial runs, no extra raw fields',()=>{c
 test('tampered event claims, case identity, chronology, duplicate entries rejected',()=>{const r=complete(make());const base=reasonEvidence([r],500);for(const mutate of [d=>d.runs[0].events[0].correct=true,d=>d.runs[0].events[0].choice=88,d=>d.runs[0].events.reverse(),d=>d.runs[0].id='forged',d=>d.runs.push(d.runs[0]),d=>d.exportedAt=0]){const x=structuredClone(base);mutate(x);assert.throws(()=>validateReasonEvidence(x))}});
 test('local storage persistence and corrupt data fail closed',()=>{let v=null;const storage={getItem:()=>v,setItem:(k,x)=>v=x};let r=step(make());assert.equal(saveReasonRuns(storage,[r],500),true);assert.deepEqual(loadReasonRuns(storage),[r]);v='not json';assert.deepEqual(loadReasonRuns(storage),[]);assert.equal(saveReasonRuns({setItem(){throw Error()}},[r],500),false)});
 test('quantitative reference checks',()=>{assert.equal(200*1.2*.8,192);assert.equal(500*.9*1.1,495.00000000000006);assert.equal(60/(30/30+30/60),40);assert.equal(80/(10+20),80/30);assert.ok(.1*100<.5*30);assert.ok(.5*30<.2*100);assert.equal(caseById('percent-base').initial.answers[0],'₹192')});
+
+test('all 12 counterexamples have distinct prediction options and stable rotation',()=>{assert.equal(Object.keys(REPAIR_PREDICTIONS).length,12);for(const c of CASES){const p=REPAIR_PREDICTIONS[c.id];assert.ok(p.question);assert.equal(p.options.length,3);assert.equal(new Set(p.options).size,3);assert.equal(new Set(predictionOptions(make(c.id)).map(x=>x.key)).size,3)}});
+test('counterexample prediction is recorded but never included in independent scores',()=>{let r=step(step(make()));assert.throws(()=>recordStep(r,{stage:'repair',prediction:99},103));r=recordStep(r,{stage:'repair',prediction:1},103);r=step(step(r));assert.equal(r.events[2].prediction,1);assert.equal(caseReport(r).matched,true);assert.equal(caseReport(r).transfer.category,'supported');assert.deepEqual(validateRun(r),r)});

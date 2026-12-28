@@ -78,3 +78,19 @@ export const CASES=[
  ['P adds ₹20 in expectation; Q adds ₹15.','sound'],['The smaller probability must always win.','probability-only'],['Compare only the highest possible extra cost and ignore the stated objective.','worst-case-only'],['Add probabilities to rupee amounts.','unit-mix']]))
 ];
 export const caseById=id=>CASES.find(c=>c.id===id);
+// Low-stakes prediction before revealing the counterexample. These are practice,
+// not included in independent pair scores. The correct option is first internally.
+export const REPAIR_PREDICTIONS={
+ 'percent-base':{question:'Starting at ₹100, increase by 50%, then decrease the new amount by 50%. Where do you end?',options:['₹75','₹100','₹50']},
+ 'weighted-rate':{question:'A rider travels 1 km at 10 km/h and 1 km at 100 km/h. Which segment takes more time?',options:['The 10 km/h segment','The 100 km/h segment','Both take the same time']},
+ conditional:{question:'All squares are rectangles. A 2-by-3 shape is a rectangle. Must it be a square?',options:['No','Yes','There is no possible rectangle of that size']},
+ constraint:{question:'D must happen before E; F is independent. Which statement is true?',options:['F can appear before, between or after the others','F must be first','F must be last']},
+ scope:{question:'Only visitors need a pass; staff may carry one. Is a staff pass required by this rule?',options:['No','Yes','Staff are forbidden to have one']},
+ unmeasured:{question:'A device test finds longer battery life; sound quality was never measured. What follows about sound?',options:['It is unknown','It improved','It worsened']},
+ correlation:{question:'Umbrella use and wet streets happen together on rainy days. What could explain both?',options:['Rain','Umbrellas definitely cause wet streets','Wet roads prove umbrella use causes rain']},
+ 'evidence-check':{question:'A train report measures punctuality but not safety. Does it establish the safety claim?',options:['No, it measures a different outcome','Yes, any reputable report establishes safety','The punctuality finding must be false']},
+ dependencies:{question:'A 4-hour bake must follow 1 hour of preparation. Can two workers finish that dependency path in 4 hours?',options:['No, the path takes at least 5 hours','Yes, two workers halve the entire time','Yes, preparation can follow baking']},
+ decompose:{question:'Before printing 100 posters, the final event date is uncertain. Which action limits avoidable rework?',options:['Confirm the date with a single proof','Print all 100 now','Buy a more expensive printer immediately']},
+ 'constraint-first':{question:'A hard deadline is 9 AM. A low-cost train arrives at 9:15 AM. Is it feasible under the deadline?',options:['No, it misses the hard deadline','Yes, because it is cheap','Yes, lateness is always a soft preference']},
+ 'expected-tradeoff':{question:'A: 1% chance of ₹10,000 extra. B: 25% chance of ₹200 extra. Which has lower expected extra cost?',options:['B: ₹50','A: ₹100','A and B are equal']}
+};

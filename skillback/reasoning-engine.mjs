@@ -1,4 +1,4 @@
-import {CASES,caseById} from './reasoning-content.mjs';
+import {CASES,caseById,REPAIR_PREDICTIONS} from './reasoning-content.mjs';
 import {DOMAINS} from './content.mjs';
 export const REASON_STORE='skillback-reasoning-v1', REASON_SCHEMA='skillback-reasoning-evidence-v1';
 export const STAGES=['initial-answer','initial-reason','repair','transfer-answer','transfer-reason'];
@@ -19,12 +19,24 @@ export function orderedOptions(run,stage){
  const offset=(run.seed%values.length+STAGES.indexOf(stage))%values.length;
  return values.map((_,i)=>{const key=(i+offset)%values.length;return {key,text:values[key]}}); 
 }
+export function predictionOptions(run){
+ const pred=REPAIR_PREDICTIONS[run.caseId];if(!pred)throw Error('Unknown counterexample');
+ const offset=run.seed%pred.options.length;
+ return pred.options.map((_,i)=>{const key=(i+offset)%pred.options.length;return {key,text:pred.options[key]}});
+}
 export function recordStep(run,input,now=Date.now()){
  const stage=nextStage(run);
  if(!stage||input?.stage!==stage)throw Error('Out-of-order or already locked reasoning step');
  if(!isTime(now)||now<run.created||now<(run.events.at(-1)?.at??run.created))throw Error('Invalid step timestamp');
  let event={stage,at:now};
- if(stage!=='repair'){
+ if(stage==='repair'){
+  // The optional field preserves replay of older five-event evidence files.
+  // New UI requires a prediction before reveal, then records it as formative practice.
+  if(input.prediction!==undefined){
+   if(!Number.isInteger(input.prediction)||!predictionOptions(run).some(x=>x.key===input.prediction))throw Error('Invalid counterexample prediction');
+   event.prediction=input.prediction;
+  }
+ }else{
   const opts=orderedOptions(run,stage);
   if(!Number.isInteger(input.choice)||!opts.some(x=>x.key===input.choice)||typeof input.external!=='boolean')throw Error('Choose a valid response and disclose outside assistance');
   event={...event,choice:input.choice,external:input.external};
