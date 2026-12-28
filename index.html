@@ -1,3 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kal School Hai? — ConstructEd</title>
-<style>body{margin:0;background:#f4f1e8;color:#193c36;font:18px/1.6 system-ui,sans-serif}main{max-width:720px;margin:12vh auto;padding:24px}h1{font-size:clamp(2.5rem,7vw,4.5rem);line-height:1.04;margin:10px 0 24px}a{color:#175a49}a.primary{display:inline-block;padding:12px 22px;background:#195a49;color:white;border-radius:9px;text-decoration:none;font-weight:700}a:focus-visible{outline:3px solid #aa7a2d;outline-offset:4px}small{display:block;margin-top:24px}nav{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px}</style></head>
-<body><main><p>Kal School Hai? · ConstructEd 2026</p><h1>Read school notices with confidence.</h1><p>Practise identifying the correct date, class and source using one historical school notice. Switch between English and Hindi, check each explanation, and review your answers.</p><a class="primary" href="constructed-practice.html">Start the practice / अभ्यास शुरू करें</a><nav aria-label="Project resources"><a href="https://github.com/upendra512/KalSchoolHai-ConstructEd">Source code</a><a href="https://github.com/upendra512/kal-school-hai">Original project</a><a href="https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52164007907">Browser test evidence</a></nav><small>Historical example, not current school advice. No account or tracking. Practice scores are not measured learning outcomes. Prior Winter Hacks work is disclosed in the repository.</small></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b101c">
+<title>SkillBack — AI Independence Lab</title>
+<meta name="description" content="An interactive, local-first learning lab for practising independent skills and using AI with intention.">
+<link rel="stylesheet" href="./skillback/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigation">
+    <a class="brand" href="#home" aria-label="SkillBack home"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span><span>Skill<span class="mint">Back</span><small>AI independence lab</small></span></a>
+    <nav id="nav" aria-label="Workspace"></nav>
+    <div class="sidebar-bottom"><span class="dot"></span> Local-first workspace<br><small>No account. No surveillance.</small></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="topline"><span class="path">SKILLBACK</span><span class="slash">/</span><span id="breadcrumb">Overview</span></div><div class="top-actions"><button class="smallbutton" id="lang" aria-label="Toggle Hindi guidance">हिंदी</button><span class="live-pill"><span class="dot"></span> Private on device</span></div></header>
+    <main id="main" tabindex="-1"></main>
+    <footer>SkillBack · ConstructEd 2026 · <a href="#research">Methodology & limitations</a> · <a href="./constructed-practice.html">Original project archive</a></footer>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./skillback/app.mjs"></script>
+</body>
+</html>
