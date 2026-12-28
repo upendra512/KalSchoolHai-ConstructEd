@@ -1,28 +1,27 @@
-# ConstructEd 2026 — submission write-up (review before submitting)
-
-## Project name
-Kal School Hai? — Notice Literacy for Learning Continuity
+# SkillBack — The AI Independence Lab
+Review and edit before submitting. No entry is claimed submitted.
 
 ## Inspiration
-When school notices are forwarded in a hurry, families can mistake named dates for a continuous holiday or apply rules for junior grades to older students. We want families to ask better questions of the source rather than assume a closure.
+AI can help students deliver polished work while the skill they meant to practise remains weak. In a high-school mathematics field experiment, unrestricted GPT-4 access improved practice grades while subsequent unassisted grades were lower than those of students without access. Carefully designed tutoring largely mitigated the negative learning effect. The finding is context-specific; it does not establish a decline in IQ or intelligence. We wanted a way for learners to distinguish supported task completion from independently available skill, without banning AI or accusing students of cheating.
 
 ## What it does
-A bilingual, self-contained exercise teaches source, date and grade literacy through a historical Budaun notice. Each answer includes an explanation; learners can switch language mid-exercise and review all answers. It runs without account creation or personal data collection.
+SkillBack is a local-first independent-learning lab. Six skill domains offer twelve matched task families and sixty authored variants. Students complete an independent baseline, assisted practice with five assistance levels, immediate independent transfer, and a delayed review that unlocks the next day. Recovery exercises and a learning-goal delegation advisor turn measurements into actionable practice. A private dashboard compares recorded scores, while optional evidence exports allow educators to review session-level results with consent.
+
+## What makes it different
+Rather than simply replacing an unrestricted chatbot with a tutor, SkillBack focuses on observing the distinction between independent and assisted performance across skill domains and routing learners to practice. Existing examples include guarded coding tutors, misconception diagnostics, prompt reflection tools and claim-verification systems; we do not claim worldwide novelty. The prototype combines matched assessments, programme-controlled assistance, fresh transfer, separate delayed retention and adaptive recovery. It intentionally supports appropriate AI use, not the reduction of all AI use.
 
 ## How we built it
-A dependency-free HTML/CSS/JavaScript module with accessible progress, deterministic quiz state and bilingual answer review. Earlier Kal School Hai? code and documentation are linked as prior work; this is a focused ConstructEd extension. AI assistance was used for design, coding and tests.
+Dependency-free HTML, CSS and ES modules, deterministic scoring, local storage and inspectable guidance rules. No paid AI API or hosting is required. The five assistance levels use authored hints/worked examples, not runtime AI output. Optional external AI use is self-reported; the web application cannot enforce independence or observe outside tools.
 
-## What we verified
-Both deterministic DOM logic suites passed; the real mobile Chromium browser smoke test passed on public GitHub Actions. The deployed practice was opened and exercised directly, including language switching with the answer preserved. No learning outcomes, teacher endorsements or human study results are claimed.
+## Evaluation and limitations
+Software regression tests cover item integrity, state transitions, scoring, exclusion of external-use attempts, delayed gating, recovery, evidence export and re-derivation. A real browser smoke test is included and its CI results should be linked only after passing. The implementation uses small author-designed matched forms, whose difficulty has not been psychometrically calibrated. Assisted scores include answer-level exposure, and the score contrast does not prove dependency or causal harm. No human learning gain, IQ reduction, teacher endorsement or delayed retention result has been established. Our planned pilot measures independent transfer and delayed retention using fresh forms and voluntary adult participation; see SKILLBACK_EVALUATION.md.
+
+## AI disclosure and prior work
+AI assistance supported project design, code, tests, draft questions and documentation. This is the new SkillBack submission concept; the predecessor Kal School Hai's independent notice-literacy exercise remains in this repo and its history. The current product runs without a live generative model.
 
 ## Links
-- Live practice: https://upendra512.github.io/KalSchoolHai-ConstructEd/constructed-practice.html
+- Live prototype: https://upendra512.github.io/KalSchoolHai-ConstructEd/
 - Source: https://github.com/upendra512/KalSchoolHai-ConstructEd
-- Original prior work: https://github.com/upendra512/kal-school-hai
-- Browser test: https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52164007907
-- Official submission: https://constructed-2026.devpost.com/
-
-## Next steps
-Collect voluntary feedback, test more document variants and assess comprehension with a consented study. The current historical example is not current school advice.
-
-This is not submitted. The entrant needs to review eligibility, the write-up and required Devpost fields before the published deadline, 29 December 2026 at 11:15 AM IST.
+- Evaluation plan: https://github.com/upendra512/KalSchoolHai-ConstructEd/blob/main/SKILLBACK_EVALUATION.md
+- Tests: https://github.com/upendra512/KalSchoolHai-ConstructEd/actions
+- Official competition: https://constructed-2026.devpost.com/
