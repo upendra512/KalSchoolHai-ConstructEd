@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {DOMAINS,FAMILIES,PHASES,choicesFor} from '../content.mjs';
-import {fresh,createSession,taskFor,nextTask,recoveryTask,submit,saveDraft,score,summary,recommend,due,nextReview,DAY,assistance,advise,boundedPrompt,exportData,validateEvidence,cohort,csv,loadState,storeState,STORE} from '../engine.mjs';
+import {fresh,createSession,taskFor,nextTask,recoveryTask,submit,saveDraft,score,summary,recommend,due,nextReview,DAY,assistance,advise,boundedPrompt,exportData,validateEvidence,cohort,cohortAudit,csv,loadState,storeState,STORE} from '../engine.mjs';
 const base=1000000;
 function ans(s,p,i,{correct=true,level=0,external=false,now=base+10,confidence=75}={}){
  const t=taskFor(s,p,i);return submit(s,{phase:p,index:i,choice:correct?t.answer:t.choices.find(c=>c!==t.answer),level,external,confidence,elapsed:1000},now);
@@ -59,3 +59,39 @@ test('storage quota failure reported',()=>assert.equal(storeState({setItem:()=>{
 test('bounded prompt refuses prohibited AI',()=>assert.equal(boundedPrompt('task','goal',false),null));
 test('bounded prompt asks for hints and preserves learner attempt',()=>{const p=boundedPrompt('loops','debugging',true,'I ran one test');assert.ok(p.includes('I ran one test')&&p.includes('Do not produce a final answer'));assert.equal(boundedPrompt('','x',true),null)});
 test('chronological evidence rejects reverse timestamps',()=>{let s=ans(createSession('number',base,1),'baseline',0);assert.throws(()=>ans(s,'baseline',1,{now:base+1}))});
+
+const docOf=(...sessions)=>exportData({...fresh(),sessions});
+test('cohort merges the same session across overlapping exports',()=>{
+ const s=run(),other=run('logic'),a=cohortAudit([docOf(s),docOf(s,other)]);
+ assert.equal(a.snapshots,3);assert.equal(a.accepted,2);assert.equal(a.merged,1);assert.equal(a.domains[0].matched,1);
+});
+test('cohort uses longest compatible snapshot regardless of import order',()=>{
+ const complete=run(),partial={...complete,finished:null,records:complete.records.slice(0,2)};
+ for(const docs of [[docOf(complete),docOf(partial)],[docOf(partial),docOf(complete)]]){
+  const a=cohortAudit(docs);assert.equal(a.accepted,1);assert.equal(a.merged,1);assert.equal(a.conflicts,0);assert.equal(a.domains[0].matched,1);
+ }
+});
+test('cohort preserves delayed extension of an earlier snapshot',()=>{
+ const s=run();let delayed=ans(s,'delayed',0,{now:s.finished+DAY});delayed=ans(delayed,'delayed',1,{now:s.finished+DAY});
+ const a=cohortAudit([docOf(s),docOf(delayed)]);assert.equal(a.domains[0].delayedCount,1);assert.equal(a.accepted,1);
+});
+test('valid but divergent snapshots are quarantined not cherry-picked',()=>{
+ const good=run(),bad=run('number',{baseline:{correct:false}}),other=run('logic');
+ for(const docs of [[docOf(good),docOf(bad,other)],[docOf(bad,other),docOf(good)]]){
+  const a=cohortAudit(docs);assert.equal(a.conflicts,1);assert.equal(a.excluded,2);assert.equal(a.accepted,1);assert.equal(a.domains[0].transfer,null);
+ }
+});
+test('third conflicting snapshot cannot restore a quarantined session',()=>{
+ const s=run(),fork=run('number',{transfer:{confidence:25}});
+ const a=cohortAudit([docOf(s),docOf(fork),docOf(s)]);assert.equal(a.excluded,3);assert.equal(a.accepted,0);
+});
+test('different seed or domain is a separate session',()=>{
+ const first=run(),second=createSession('number',base,4),third=run('logic');
+ assert.equal(cohortAudit([docOf(first,second,third)]).accepted,3);
+});
+test('actual assistance separately counted from phase completion',()=>{
+ const actual=run(),none=run('logic',{assisted:{level:0}}),audit=cohortAudit([docOf(actual,none)]);
+ assert.equal(audit.domains[0].supported,1);assert.equal(audit.domains[1].matched,1);assert.equal(audit.domains[1].supported,0);
+});
+test('empty audit never creates evidence',()=>{const a=cohortAudit([]);assert.equal(a.accepted,0);assert.equal(a.conflicts,0);assert.equal(a.domains[0].transfer,null)});
+test('invalid snapshot is rejected before reconciliation',()=>{const doc=docOf(run());doc.sessions[0].records[0].correct=false;assert.throws(()=>cohortAudit([doc]))});

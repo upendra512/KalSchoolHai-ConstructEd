@@ -17,6 +17,9 @@ def verify(page):
     page.goto(url)
     expect(page.locator(".hero h1")).to_contain_text("Your AI is powerful.")
     assert page.locator(".domain").count()==6
+    expect(page.get_by_role("heading",name="Keep the thinking. Test the skill.")).to_be_visible()
+    expect(page.locator(".loop-grid > div")).to_have_count(3)
+    assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1') || '{\"sessions\":[]}').sessions.length")==0
     for width in (1440,390,320):
         page.set_viewport_size({"width":width,"height":900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),f"overflow at {width}"
@@ -160,6 +163,9 @@ def verify(page):
     page.get_by_role("button",name="Analyse request").click()
     expect(page.locator("#pf-output")).to_contain_text("Outsources the core task")
     assert "My own outline" in page.locator("#pf-rewrite").input_value()
+    expect(page.get_by_role("button",name="Start independent practice")).to_be_visible()
+    expect(page.locator("#pf-skill option")).to_have_count(6)
+
     page.get_by_role("button",name="Check browser support").click()
     expect(page.locator("#pf-model-status")).to_contain_text("Browser model:")
     # Exercise unavailable provider in a controlled environment; does not download models.
@@ -182,6 +188,25 @@ def verify(page):
     page.locator("#import-files").set_input_files({"name":"test.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
     expect(page.get_by_text("1 file(s) in view",exact=False)).to_be_visible()
     expect(page.locator("tbody tr").first).to_contain_text("Quantitative reasoning")
+    # Overlapping exports merge compatible history; conflicting valid histories
+    # quarantine the session rather than inflate or cherry-pick group data.
+    partial_doc=json.loads(json.dumps(data))
+    partial_doc["sessions"][0]["records"]=partial_doc["sessions"][0]["records"][:2]
+    partial_doc["sessions"][0]["finished"]=None
+    page.locator("#import-files").set_input_files({"name":"earlier.json","mimeType":"application/json","buffer":json.dumps(partial_doc).encode()})
+    expect(page.locator(".audit-metrics .tile .value").nth(0)).to_have_text("1")
+    expect(page.locator(".audit-metrics .tile .value").nth(1)).to_have_text("1")
+    expect(page.locator("tbody tr").first.locator("td").nth(2)).to_have_text("1")
+    conflict_doc=json.loads(json.dumps(data))
+    conflict_doc["sessions"][0]["records"][0]["confidence"]=25
+    page.locator("#import-files").set_input_files({"name":"conflict.json","mimeType":"application/json","buffer":json.dumps(conflict_doc).encode()})
+    expect(page.locator(".audit-metrics .tile .value").nth(0)).to_have_text("0")
+    expect(page.locator(".audit-metrics .tile .value").nth(2)).to_have_text("1")
+    expect(page.locator("#audit-status")).to_contain_text("Conflicting records were omitted")
+    expect(page.locator("tbody tr").first.locator("td").nth(2)).to_have_text("0")
+    page.get_by_role("button",name="Clear imported evidence").click()
+    expect(page.locator(".audit-metrics .tile .value").nth(2)).to_have_text("0")
+
     page.locator("#lang").click()
     expect(page.locator('[lang="hi"]')).to_be_visible()
     page.locator("#lang").click()
@@ -192,12 +217,23 @@ def verify(page):
     page.locator('[data-action="start"][data-domain="logic"]').click()
     answer("baseline",external=True)
     assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1')).sessions.at(-1).records[0].external") is True
+    # The before-use intervention connects to a genuine independent baseline.
+    page.locator('a[href="#preflight"]').click()
+    page.locator("#pf-prompt").fill("Write my whole PRIVATE FIXTURE for me")
+    page.locator("#pf-allowed").check()
+    page.get_by_role("button",name="Analyse request").click()
+    page.locator("#pf-skill").select_option("reading")
+    page.get_by_role("button",name="Start independent practice").click()
+    expect(page.locator("#answer-form")).to_have_attribute("data-phase","baseline")
+    expect(page.get_by_role("heading",name="Reading comprehension",exact=True)).to_be_visible()
+    assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1')).sessions.at(-1).domain")=="reading"
+    assert "PRIVATE FIXTURE" not in page.evaluate("localStorage.getItem('skillback-v1')")
     for p in ("home","lab","recovery","reasoning","preflight","advisor","evidence","educator","research"):
         page.locator(f'a[href="#{p}"]').first.click()
         page.set_viewport_size({"width":390,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),f"mobile overflow on {p}"
     assert errors==[],errors
-    print("PASS: two-tier reasoning, answer lock, repair, transfer, reload, tamper rejection, educator replay, offline app reload and local model; six domains; responsive desktop/mobile; full baseline/assisted/transfer/recovery/delayed flow; persisted help; advisor; AI preflight and unavailable model fallback; export and educator import; Hindi guidance; external-use flag; no JS errors.")
+    print("PASS: preflight-to-baseline bridge, overlapping evidence reconciliation and conflict quarantine, two-tier reasoning, answer lock, repair, transfer, reload, tamper rejection, educator replay, offline app reload and local model; six domains; responsive desktop/mobile; full baseline/assisted/transfer/recovery/delayed flow; persisted help; advisor; AI preflight and unavailable model fallback; export and educator import; Hindi guidance; external-use flag; no JS errors.")
 
 try:
     with sync_playwright() as p:

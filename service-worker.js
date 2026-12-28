@@ -1,7 +1,7 @@
 // No cloud inference, telemetry or user data in the service worker.
 // The cache contains only versioned, public core source files for this scope.
 // Bump VERSION whenever a core file changes so an atomic precache can update.
-const VERSION='3.1.0';
+const VERSION='3.2.0';
 const PREFIX='skillback-core:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const CORE=['./','index.html','skillback/style.css','skillback/app.mjs','skillback/content.mjs','skillback/engine.mjs','skillback/reasoning-content.mjs','skillback/reasoning-engine.mjs','skillback/reasoning-ui.mjs','skillback/extension/model.mjs','skillback/extension/local-llm.mjs'];

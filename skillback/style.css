@@ -10,3 +10,14 @@
 @media(max-width:390px){.reason-map{grid-template-columns:1fr}.reason-step span{width:20px;height:20px}.reason-step{font-size:.6rem}.reason-outcome{padding:13px}}
 
 .counterbox h3{margin:10px 0;color:#f2d6a3}.counterbox .choice-label{background:#231f25;border-color:#6c593f}.counterbox .choices{margin:12px 0}.counterbox legend{color:#e0bd87}.reason-pred-feedback{border-top:1px solid #806b49;margin-top:12px;padding-top:12px}.reason-pred-feedback strong{color:var(--gold)}
+
+/* Direct learning journey and evidence reconciliation */
+.learning-loop{margin-top:18px;background:linear-gradient(145deg,#182d37,#121e2e 70%);border-color:#355870}
+.loop-copy h2{margin:0 0 6px}.loop-copy p{max-width:650px}
+.loop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.loop-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;background:#112332;border:1px solid #2e4d60;border-radius:12px;padding:14px}
+.loop-grid>div p{font-size:.82rem;flex:1}.loop-icon{display:grid;place-items:center;background:#1a4044;border:1px solid #407d7b;color:var(--cyan);width:34px;height:34px;border-radius:10px;font-size:1.33rem}.loop-grid h3{font-size:1rem}.loop-evidence{margin-top:14px;font-size:.78rem}
+.practice-bridge{margin-top:14px;padding:16px;border:1px solid #39776e;background:#132c31;border-radius:12px}
+.practice-bridge h3{color:var(--cyan);margin-bottom:5px}.practice-bridge p{font-size:.87rem}.practice-bridge small{display:block;margin-top:9px}
+.audit-metrics{margin-top:15px}.audit-status{margin-top:12px;font-size:.82rem}
+@media(max-width:740px){.loop-grid{grid-template-columns:1fr}.loop-grid>div{padding:12px}.learning-loop{padding:16px}}

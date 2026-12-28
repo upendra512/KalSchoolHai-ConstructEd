@@ -105,14 +105,30 @@ export function validateEvidence(doc){
  return current;
  });
 }
-export function cohort(docs){
- const all=docs.flatMap(validateEvidence);
- return DOMAINS.map(d=>{
-  const ss=all.filter(s=>s.domain===d.id),m=ss.map(summary).filter(x=>x.valid);
+// Evidence snapshots are not unique learners. Reconcile overlapping exports using
+// their replayed session identity and record history rather than claimed scores.
+// Compatible prefixes extend a session; divergent valid histories quarantine it.
+export function cohortAudit(docs){
+ const all=docs.flatMap(validateEvidence),groups=new Map();
+ for(const session of all){
+  const key=JSON.stringify([session.domain,session.created,session.seed]);
+  const group=groups.get(key)||[];group.push(session);groups.set(key,group);
+ }
+ const accepted=[];let merged=0,conflicts=0,excluded=0;
+ for(const group of groups.values()){
+  const longest=group.reduce((a,b)=>a.records.length>=b.records.length?a:b);
+  const prefix=s=>s.records.every((r,i)=>JSON.stringify(r)===JSON.stringify(longest.records[i]));
+  if(!group.every(prefix)){conflicts++;excluded+=group.length;continue}
+  accepted.push(longest);merged+=group.length-1;
+ }
+ const domains=DOMAINS.map(d=>{
+  const ss=accepted.filter(s=>s.domain===d.id),m=ss.map(summary).filter(x=>x.valid);
   const average=k=>m.length?Math.round(m.reduce((n,x)=>n+x[k].pct,0)/m.length):null;
-  return {domain:d.id,sessions:ss.length,matched:m.length,baseline:average('baseline'),assisted:average('assisted'),transfer:average('transfer'),delayedCount:m.filter(x=>x.delayed.n===x.full).length};
+  return {domain:d.id,sessions:ss.length,matched:m.length,supported:m.filter(x=>x.assistedCount>0).length,baseline:average('baseline'),assisted:average('assisted'),transfer:average('transfer'),delayedCount:m.filter(x=>x.delayed.n===x.full).length};
  });
+ return {domains,snapshots:all.length,accepted:accepted.length,merged,conflicts,excluded};
 }
+export function cohort(docs){return cohortAudit(docs).domains}
 export function csv(state){
  const header='session,domain,phase,family,variant,correct,confidence,assistance,external,elapsed_ms';
  return [header,...state.sessions.flatMap((s,i)=>s.records.map(r=>[i+1,s.domain,r.phase,r.family,r.variant,r.correct,r.confidence,r.level,r.external,r.elapsed].join(',')))].join('\n');
