@@ -1,12 +1,12 @@
 # SkillBack — AI Independence Lab
 **ConstructEd 2026 | Zero-cost, privacy-first learning prototype.**
 
-[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md)
+[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md)
 
 AI assistance can improve immediate output without necessarily improving independent capability. SkillBack offers a structured way to explore that difference and practise independent skills. It is neither a cheating detector nor an IQ/clinical assessment.
 
 ## Try it
-1. Choose one of six skill domains.
+1. Try **AI prompt preflight**: enter a prospective AI request, explicitly confirm your task permits AI, and analyse it with our locally trained intent model. Review the coaching rewrite. Optional browser-native Gemini Nano can generate one guiding question on compatible devices. Then choose one of six skill domains.
 2. Complete two independent baseline tasks. No in-app hints are available.
 3. Try two matched assisted-practice tasks: choose a guiding question, hint, scaffold, worked answer, or none. All help is authored; it is not a live AI model.
 4. Complete two new independent transfer tasks. Self-report any external AI use; those attempts are excluded from independent scores.
@@ -15,25 +15,26 @@ AI assistance can improve immediate output without necessarily improving indepen
 7. Explore the delegation advisor, optional private reflection and export your evidence. The educator view recalculates results from explicitly imported JSON files.
 
 ## Architecture
-Dependency-free native JavaScript ES modules, accessible responsive HTML/CSS, local storage, deterministic assessment logic. The app makes no requests to an AI provider and needs no login, database, subscription or credit card. This choice supports reproducible static hosting under a zero-money constraint.
+Dependency-free native JavaScript ES modules, accessible responsive HTML/CSS, local storage, deterministic assessment logic. The supervised prompt-intent model runs locally. Optional browser-native generative coaching needs a compatible Chrome browser and possibly a browser-managed download; no paid endpoint. No login, database, subscription or credit card. This choice supports reproducible static hosting under a zero-money constraint.
 
 - `skillback/content.mjs`: 12 original matched task families × 5 variants = 60 tasks.
 - `skillback/engine.mjs`: immutable event records, assistance disclosure, delayed gate, scoring, recommendations, evidence validation/export.
 - `skillback/app.mjs`: learner lab, skill recovery, advisor, dashboard, educator import and research.
 - `skillback/style.css`: responsive futuristic dashboard.
-- `skillback/extension/`: optional, no-host-permissions manual preflight popup; not a published extension.
+- `skillback/extension/`: optional, no-host-permissions manual preflight popup, shared trained classifier and local LLM adapter; [installation](skillback/extension/README.md). Not a published extension.
 - `skillback/tests/`: unit/content/integrity and real browser smoke tests.
 
 ## Run locally
 ```sh
 python -m http.server 8765
 # open http://localhost:8765/
-node --test skillback/tests/engine.test.mjs
+node --test skillback/tests/*.test.mjs
 python -m pip install playwright
 python -m playwright install chromium
 python skillback/tests/browser.py
+python skillback/tests/extension.py
 ```
-The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
+[Verified CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52359146869): 152 passing Node tests; installed Manifest V3 and complete web browser flow passed. Synthetic prompt benchmark: 23/24 correct, one abstention, not human validation. The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
 
 ## Measurement
 Assisted score includes solution-exposed tasks. Independently scored attempts require no recorded assistance and no self-reported external AI. A full score contrast requires two eligible items in each of baseline, assisted and transfer. Gap = assisted − transfer percentage points; independent change = transfer − baseline. The gap is descriptive, **not causal evidence of AI dependency**. Two tasks per phase do not establish mastery; difficulty equivalence is author-designed, not empirically validated. Confidence Brier score is descriptive. The device clock, repeated forms and intervening practice can affect results. No supervision or monitoring can establish whether the learner used outside help.
