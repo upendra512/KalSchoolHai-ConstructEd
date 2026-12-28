@@ -1,0 +1,114 @@
+"""Real browser E2E. All generated attempts are scripted test fixtures, not learners."""
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+import json, os, threading
+from playwright.sync_api import sync_playwright, expect
+
+root=Path(__file__).resolve().parents[2]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f"http://127.0.0.1:{server.server_port}/"
+def verify(page):
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    page.goto(url)
+    expect(page.locator(".hero h1")).to_contain_text("Your AI is powerful.")
+    assert page.locator(".domain").count()==6
+    for width in (1440,390,320):
+        page.set_viewport_size({"width":width,"height":900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),f"overflow at {width}"
+    page.set_viewport_size({"width":1280,"height":900})
+    page.get_by_role("button",name="Start independence lab").click()
+    expect(page.get_by_role("heading",name="Independence lab",exact=True)).to_be_visible()
+    page.locator('[data-action="start"][data-domain="number"]').click()
+    expect(page.locator("#answer-form")).to_be_visible()
+    def answer(phase,use_help=0,external=False):
+        expect(page.locator("#answer-form")).to_have_attribute("data-phase",phase)
+        if use_help:
+            page.locator(f'[data-action="help"][data-level="{use_help}"]').click()
+            expect(page.locator(".helpbox")).to_be_visible()
+        if external: page.locator('input[name="external"]').check()
+        page.locator('input[name="choice"]').first.check()
+        page.locator('input[name="confidence"][value="75"]').check()
+        page.get_by_role("button",name="Record answer").click()
+        if phase in ("assisted","recovery"):
+            expect(page.get_by_role("heading",name="Practice feedback")).to_be_visible()
+            page.get_by_role("button",name="Continue",exact=True).click()
+    answer("baseline")
+    # Resume after browser reload via recorded session.
+    page.reload()
+    page.get_by_role("button",name="Continue",exact=True).click()
+    answer("baseline")
+    page.locator('[data-action="help"][data-level="3"]').click()
+    # Assistance receipt must persist across reload before submitting.
+    page.reload()
+    page.get_by_role("button",name="Continue",exact=True).click()
+    expect(page.locator(".level.selected")).to_contain_text("Structured steps")
+    answer("assisted")
+    answer("assisted",4)
+    answer("transfer")
+    answer("transfer")
+    expect(page.get_by_role("heading",name="Your independence report")).to_be_visible()
+    assert page.get_by_text("Delayed review unlocks",exact=False).count()==1
+    state=page.evaluate("JSON.parse(localStorage.getItem('skillback-v1'))")
+    assert len(state["sessions"][0]["records"])==6
+    assert state["sessions"][0]["records"][2]["level"]==3
+    assert state["sessions"][0]["records"][3]["level"]==4
+    assert state["sessions"][0]["records"][4]["level"]==0
+    page.get_by_role("button",name="Start recovery").click()
+    answer("recovery",1)
+    answer("recovery",2)
+    expect(page.get_by_role("heading",name="Your independence report")).to_be_visible()
+    # Advance browser test clock only. This is not observed real retention.
+    page.evaluate("Date.now = (() => { const now=Date.now(); return () => now + 86400000 + 5000; })()")
+    page.locator('a[href="#recovery"]').click()
+    page.get_by_role("button",name="Delayed test").click()
+    answer("delayed")
+    answer("delayed")
+    expect(page.get_by_role("heading",name="Your independence report")).to_be_visible()
+    page.locator('a[href="#advisor"]').click()
+    page.locator("#advisor-task").select_option("code")
+    expect(page.get_by_text("Reproduce the issue",exact=True)).to_be_visible()
+    page.locator("#advisor-allowed").uncheck()
+    expect(page.get_by_role("heading",name="AI not permitted")).to_be_visible()
+    page.locator('a[href="#evidence"]').click()
+    page.locator("#habit").fill("private fixture")
+    page.get_by_role("button",name="Save reflection").click()
+    with page.expect_download() as download:
+        page.get_by_role("button",name="Download JSON").click()
+    data=json.loads(Path(download.value.path()).read_text())
+    assert len(data["sessions"][0]["records"])==10
+    assert "private fixture" not in json.dumps(data)
+    page.locator('a[href="#educator"]').click()
+    page.locator("#import-files").set_input_files({"name":"test.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+    expect(page.get_by_text("1 file(s) in view",exact=False)).to_be_visible()
+    expect(page.locator("tbody tr").first).to_contain_text("Quantitative reasoning")
+    page.locator("#lang").click()
+    expect(page.locator('[lang="hi"]')).to_be_visible()
+    page.locator("#lang").click()
+    page.locator('a[href="#lab"]').click()
+    # Explicitly launch a new domain and mark external use in baseline.
+    page.locator('[data-action="lablist"]').click() if page.locator('[data-action="lablist"]').count() else None
+    page.locator('[data-action="start"][data-domain="logic"]').click()
+    answer("baseline",external=True)
+    assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1')).sessions.at(-1).records[0].external") is True
+    for p in ("home","lab","recovery","advisor","evidence","educator","research"):
+        page.locator(f'a[href="#{p}"]').first.click()
+        page.set_viewport_size({"width":390,"height":844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),f"mobile overflow on {p}"
+    assert errors==[],errors
+    print("PASS: six domains; responsive desktop/mobile; full baseline/assisted/transfer/recovery/delayed flow; persisted help; advisor; export and educator import; Hindi guidance; external-use flag; no JS errors.")
+
+try:
+    with sync_playwright() as p:
+        launch={"headless":True}
+        if os.environ.get("CHROMIUM_EXECUTABLE"): launch["executable_path"]=os.environ["CHROMIUM_EXECUTABLE"]
+        browser=p.chromium.launch(**launch)
+        page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
+        verify(page)
+        browser.close()
+finally:
+    server.shutdown()
