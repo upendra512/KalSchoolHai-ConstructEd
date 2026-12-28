@@ -1,7 +1,7 @@
 # SkillBack — AI Independence Lab
 **ConstructEd 2026 | Zero-cost, privacy-first learning prototype.**
 
-[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [Initial adult pilot](SKILLBACK_PILOT.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md)
+[Open the live application](https://upendra512.github.io/SkillBack/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [Initial adult pilot](SKILLBACK_PILOT.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md)
 
 AI assistance can improve immediate output without necessarily improving independent capability. SkillBack offers a structured way to explore that difference and practise independent skills. It is neither a cheating detector nor an IQ/clinical assessment.
 
@@ -38,7 +38,7 @@ python -m playwright install chromium
 python skillback/tests/browser.py
 python skillback/tests/extension.py
 ```
-Release 3.1 passed all 193 Node tests, real Chromium end-to-end checks (including two-tier reasoning, counterexample prediction, educator replay and offline reload), and installed Manifest V3 extension verification at commit `fe40231fc30772c638be796a53db582864561901`: [AI and extension CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52368306906) and [browser and legacy CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52368306612). Synthetic prompt benchmark: 23/24 correct, one abstention, not human validation. The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
+Release 3.1 passed all 193 Node tests, real Chromium end-to-end checks (including two-tier reasoning, counterexample prediction, educator replay and offline reload), and installed Manifest V3 extension verification at commit `fe40231fc30772c638be796a53db582864561901`: [AI and extension CI](https://github.com/upendra512/SkillBack/actions/runs/52368306906) and [browser and legacy CI](https://github.com/upendra512/SkillBack/actions/runs/52368306612). Synthetic prompt benchmark: 23/24 correct, one abstention, not human validation. The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
 
 ## Measurement
 Assisted score includes solution-exposed tasks. Independently scored attempts require no recorded assistance and no self-reported external AI. A full score contrast requires two eligible items in each of baseline, assisted and transfer. Gap = assisted − transfer percentage points; independent change = transfer − baseline. The gap is descriptive, **not causal evidence of AI dependency**. Two tasks per phase do not establish mastery; difficulty equivalence is author-designed, not empirically validated. Confidence Brier score is descriptive. The device clock, repeated forms and intervening practice can affect results. No supervision or monitoring can establish whether the learner used outside help.
