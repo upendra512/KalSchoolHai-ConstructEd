@@ -60,10 +60,11 @@ export function train(corpus=TRAINING){
 }
 const MODEL=train();
 export function classify(prompt,model=MODEL){
-  const raw=tokens(prompt),known=raw.filter(v=>model.vocab.has(v));
-  if(known.length<2)return {label:'uncertain',known:known.length,margin:0};
+  const raw=tokens(prompt),known=raw.filter(v=>model.vocab.has(v)),unique=[...new Set(known)];
+  // Repetition of a single recognised word is not independent evidence.
+  if(unique.length<2)return {label:'uncertain',known:unique.length,margin:0};
   // Laplace smoothing. Cap repeated terms to prevent keyword stuffing dominating.
-  const unique=[...new Set(known)], scores=model.classes.map(label=>({label,score:unique.reduce((v,t)=>v+Math.log(((model.counts[label].get(t)||0)+1)/(model.totals[label]+model.vocab.size)),0)})).sort((a,b)=>b.score-a.score);
+  const scores=model.classes.map(label=>({label,score:unique.reduce((v,t)=>v+Math.log(((model.counts[label].get(t)||0)+1)/(model.totals[label]+model.vocab.size)),0)})).sort((a,b)=>b.score-a.score);
   const margin=scores[0].score-scores[1].score;
   return {label:margin<0.7?'uncertain':scores[0].label,known:unique.length,margin:Math.round(margin*100)/100};
 }
