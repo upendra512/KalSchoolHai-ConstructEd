@@ -94,7 +94,7 @@ def verify(page):
         expect(page.locator(".reason-score").first).to_contain_text("1/1")
     finally:
         page.context.set_offline(False)
-    page.locator('a[href="#home"]').click()
+    page.get_by_role("link",name="Overview",exact=True).click()
     page.get_by_role("button",name="Start independence lab").click()
     expect(page.get_by_role("heading",name="Independence lab",exact=True)).to_be_visible()
     page.locator('[data-action="start"][data-domain="number"]').click()
