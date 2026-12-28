@@ -1,0 +1,2 @@
+# Optional AI preflight helper
+Load this directory as an unpacked extension in Chromium developer mode, if you choose. It is not published to a browser store. The popup has no host permissions, background monitoring, or connection to AI sites. It helps you articulate a goal before voluntarily opening the full SkillBack advisor. It does not automatically intercept prompts, persist popup text, or claim to detect AI use. Manual installation has not been tested in the current runner.
