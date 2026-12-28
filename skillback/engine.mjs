@@ -37,7 +37,7 @@ export function submit(s,{phase,index,choice,confidence,level=0,elapsed=0,extern
  const t=taskFor(s,phase,index);
  if(!t.choices.includes(choice)||![25,50,75,100].includes(confidence))throw Error('Answer and confidence required');
  if(!Number.isInteger(level)||level<0||level>4||(!['assisted','recovery'].includes(phase)&&level!==0))throw Error('Invalid assistance level');
- if(typeof external!=='boolean'||!Number.isFinite(elapsed)||elapsed<0||!validTime(now)||now<s.created)throw Error('Invalid measurement');
+ if(typeof external!=='boolean'||!Number.isFinite(elapsed)||elapsed<0||!validTime(now)||now<s.created||(s.records.length&&now<s.records.at(-1).at))throw Error('Invalid measurement');
  const draft=s.draft?.[phase+':'+index];
  if(draft&&(level<(draft.level||0)||(!external&&draft.external)))throw Error('Assistance cannot be understated');
  const r={phase,index,family:t.family,variant:t.variant,choice,correct:choice===t.answer,confidence,level,external,elapsed:Math.round(elapsed),at:now};
@@ -101,6 +101,7 @@ export function validateEvidence(doc){
   const calculated=current.records.at(-1);
   if(calculated.correct!==r.correct||calculated.family!==r.family||calculated.variant!==r.variant)throw Error('Evidence does not reconcile');
  }
+ if(s.finished!==current.finished)throw Error('Completion timestamp does not reconcile');
  return current;
  });
 }
