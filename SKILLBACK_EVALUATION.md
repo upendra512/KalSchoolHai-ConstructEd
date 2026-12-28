@@ -1,0 +1,22 @@
+# Evaluation protocol — proposed, not completed human study
+
+## Problem and source
+Bastani et al. (PNAS 2025), doi:10.1073/pnas.2422633122, reported that unrestricted AI-assisted maths practice could improve supported scores yet harm subsequent unassisted performance in that particular setting. OECD (2026) distinguishes task production from knowledge acquisition. The project does not generalise this to IQ or long-term cognitive decline.
+
+## Engineering checks
+All 60 original item forms have distinct response options, one intended answer, three hints, and an explanation. Numeric keys receive additional independent checks. State-machine tests cover ordering and separation of independent and assisted records, locked highest assistance levels, externally aided records, delayed timestamp gate, recovery, export reconciliation and missing data. Scripted browser fixtures are software verification, not learner outcomes.
+
+## Formative pilot (future, if feasible)
+Recruit consenting adults voluntarily; avoid identity collection. Use matched item families and randomly rotate forms; the present app rotates form assignment using its session seed. A small, counterbalanced exploratory study could compare unrestricted answer-level help against graduated hints; both groups should use parallel baseline, practice, transfer and delayed assessments. Predefine the primary outcome (independent transfer score, adjusted for baseline), sample size/power for a larger study, and report uncertainty and attrition. Consent must explicitly cover any exports. No testing minors without appropriate institutional/guardian safeguards. Do not submit AI-generated or scripted data as real learners.
+
+## Metrics
+- Baseline, assisted, immediate transfer and delayed retention shown separately, with sample counts.
+- Independent attempts exclude self-reported external AI; the app cannot monitor outside activity.
+- Assisted score includes all attempts and distinguishes no help, authored hints, worked solutions and external-use flag. It is not a knowledge score.
+- Gap = assisted − transfer, change = transfer − baseline, not a causal dependency score.
+- Brier score of stated confidence (descriptive, small sample); tool-use levels and elapsed time are behavioural records, not diagnoses.
+- Delayed task unlocks after 24 hours. Device time is not tamper-proof. Recovery/other practice may affect delayed retention; document intervening activity in research studies.
+- Two items per stage are too few for reliable individual mastery. Form difficulty is author-designed; duplication across sessions and order effects must be addressed before research use.
+
+## Success criteria
+Working complete journey, accessible layout, reproducible calculations, accurate exclusion flags and privacy-aware exports. Educational improvement is only established by an appropriately designed human evaluation; no such result is presently claimed.
