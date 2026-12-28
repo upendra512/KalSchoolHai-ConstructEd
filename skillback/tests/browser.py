@@ -72,6 +72,9 @@ def verify(page):
     page.locator('a[href="#advisor"]').click()
     page.locator("#advisor-task").select_option("code")
     expect(page.get_by_text("Reproduce the issue",exact=True)).to_be_visible()
+    page.locator("#custom-task").fill("Understand joins")
+    page.get_by_role("button",name="Create coaching prompt").click()
+    expect(page.locator("#bounded-prompt")).to_have_value(__import__("re").compile("Understand joins"))
     page.locator("#advisor-allowed").uncheck()
     expect(page.get_by_role("heading",name="AI not permitted")).to_be_visible()
     page.locator('a[href="#evidence"]').click()
@@ -91,7 +94,8 @@ def verify(page):
     page.locator("#lang").click()
     page.locator('a[href="#lab"]').click()
     # Explicitly launch a new domain and mark external use in baseline.
-    page.locator('[data-action="lablist"]').click() if page.locator('[data-action="lablist"]').count() else None
+    expect(page.locator('[data-action="lablist"]')).to_be_visible()
+    page.locator('[data-action="lablist"]').click()
     page.locator('[data-action="start"][data-domain="logic"]').click()
     answer("baseline",external=True)
     assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1')).sessions.at(-1).records[0].external") is True
