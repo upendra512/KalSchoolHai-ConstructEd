@@ -1,1 +1,9 @@
-document.querySelector('#check').addEventListener('click',()=>{const goal=document.querySelector('#goal').value,attempt=document.querySelector('#attempt').value.trim();document.querySelector('#result').textContent=goal==='prohibited'?'Follow the task rules and use approved accessibility support.':goal==='learn'?(attempt?'Ask for a targeted hint or critique of your attempt, not a full answer.':'Try a brief independent attempt first, or request foundational instruction if you are unfamiliar with the concept.'):'Delegate peripheral work only when permitted; verify the output and protect private data.'});
+import {preflight} from './model.mjs';
+const $=s=>document.querySelector(s);
+function clear(){ $('#result').textContent='';$('#rewrite').value='';$('#rewrite').hidden=true;$('#rewrite-label').hidden=true; }
+document.querySelector('#check').addEventListener('click',()=>{
+ const x=preflight({prompt:$('#prompt').value,attempt:$('#attempt').value,goal:$('#goal').value,allowed:$('#allowed').checked});
+ $('#result').textContent=x.title+'\n'+x.advice;
+ $('#rewrite').value=x.rewrite;$('#rewrite').hidden=!x.rewrite;$('#rewrite-label').hidden=!x.rewrite;
+});
+for(const id of ['goal','prompt','attempt','allowed'])$('#'+id).addEventListener('input',clear);
