@@ -20,3 +20,9 @@ Recruit consenting adults voluntarily; avoid identity collection. Use matched it
 
 ## Success criteria
 Working complete journey, accessible layout, reproducible calculations, accurate exclusion flags and privacy-aware exports. Educational improvement is only established by an appropriately designed human evaluation; no such result is presently claimed.
+
+## Near-term adult usability check
+Ask 2–3 consenting adults to try one real matched session and both examples in AI prompt preflight. Ask: was the suggested intent appropriate, did the coaching rewrite change what they would ask, and what was confusing? Collect no names, grades, emails, identifiers, or prompt text. Only accept exports with permission; participants can decline or withdraw. Report counts and verbatim feedback only with consent; do not infer causal learning gains. No actual volunteers have been measured at the time of this revision. Delayed assessments cannot be claimed until a genuine 24-hour interval has elapsed.
+
+## Model engineering evaluation
+The prompt-intent classifier has its own small, synthetic holdout benchmark, detailed in [model card](SKILLBACK_AI_MODEL.md). It tests intent classification, not student cognitive ability, independent mastery or educational outcomes. Compare preflight-assisted versus normal AI-use decisions in a future voluntary study, and keep human outcome evidence separate from software metrics.
