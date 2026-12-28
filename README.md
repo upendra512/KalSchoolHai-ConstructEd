@@ -1,7 +1,7 @@
 # SkillBack — AI Independence Lab
 **ConstructEd 2026 | Zero-cost, privacy-first learning prototype.**
 
-[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md)
+[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [Initial adult pilot](SKILLBACK_PILOT.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md)
 
 AI assistance can improve immediate output without necessarily improving independent capability. SkillBack offers a structured way to explore that difference and practise independent skills. It is neither a cheating detector nor an IQ/clinical assessment.
 
@@ -12,13 +12,17 @@ AI assistance can improve immediate output without necessarily improving indepen
 4. Complete two new independent transfer tasks. Self-report any external AI use; those attempts are excluded from independent scores.
 5. Review the transparent score contrast; try the two distinct recovery forms.
 6. Return after 24 hours for delayed retention tasks. The app never accelerates real retention.
-7. Explore the delegation advisor, optional private reflection and export your evidence. The educator view recalculates results from explicitly imported JSON files.
+7. Explore **Reasoning lab**: 12 two-tier cases (24 distinct scenarios) and 12 interactive counterexamples. Lock an answer, choose a rationale, predict a counterexample before reveal, and apply it to a fresh transfer problem. The separate reasoning map counts first eligible matched cases, not mastery.
+8. Export your evidence. The educator view replays independently supplied main assessment and reasoning JSON receipts. Use consent and preserve privacy.
+9. After the first successful online load and offline cache installation, the core app and supervised AI work without network access. Optional Gemini Nano still depends on the browser model being available.
 
 ## Architecture
 Dependency-free native JavaScript ES modules, accessible responsive HTML/CSS, local storage, deterministic assessment logic. The supervised prompt-intent model runs locally. Optional browser-native generative coaching needs a compatible Chrome browser and possibly a browser-managed download; no paid endpoint. No login, database, subscription or credit card. This choice supports reproducible static hosting under a zero-money constraint.
 
 - `skillback/content.mjs`: 12 original matched task families × 5 variants = 60 tasks.
 - `skillback/engine.mjs`: immutable event records, assistance disclosure, delayed gate, scoring, recommendations, evidence validation/export.
+- `skillback/reasoning-content.mjs`, `skillback/reasoning-engine.mjs`, `skillback/reasoning-ui.mjs`: 12 reason/transfer scenario pairs, predict-before-reveal counterexamples, replayable locked decisions and independent two-tier observations.
+- `service-worker.js`: versioned same-scope public app-shell cache only; no learner data, no external fetch interception. Bump cache version when changing core files. Close other open SkillBack tabs and reopen to activate an updated cached build.
 - `skillback/app.mjs`: learner lab, skill recovery, advisor, dashboard, educator import and research.
 - `skillback/style.css`: responsive futuristic dashboard.
 - `skillback/extension/`: optional, no-host-permissions manual preflight popup, shared trained classifier and local LLM adapter; [installation](skillback/extension/README.md). Not a published extension.
@@ -34,12 +38,12 @@ python -m playwright install chromium
 python skillback/tests/browser.py
 python skillback/tests/extension.py
 ```
-[Verified CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52359146869): 152 passing Node tests; installed Manifest V3 and complete web browser flow passed. Synthetic prompt benchmark: 23/24 correct, one abstention, not human validation. The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
+The previous release passed [152 Node tests and installed-extension/browser CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52359146869). The current release adds the two-tier and counterexample suite (193 locally passing Node tests), actual offline reload and educator reasoning replay tests; see [current CI](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions). Synthetic prompt benchmark: 23/24 correct, one abstention, not human validation. The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
 
 ## Measurement
 Assisted score includes solution-exposed tasks. Independently scored attempts require no recorded assistance and no self-reported external AI. A full score contrast requires two eligible items in each of baseline, assisted and transfer. Gap = assisted − transfer percentage points; independent change = transfer − baseline. The gap is descriptive, **not causal evidence of AI dependency**. Two tasks per phase do not establish mastery; difficulty equivalence is author-designed, not empirically validated. Confidence Brier score is descriptive. The device clock, repeated forms and intervening practice can affect results. No supervision or monitoring can establish whether the learner used outside help.
 
-Data is local to your browser. Reflection text is excluded from export; timestamps and task responses are included in JSON, and recipients must handle them with consent. No personally identifying data is required. Educator results are session-level, not unique students, and exported answers can be modified; reconciliation is not proof of authorship. English task content has optional Hindi guidance, not a complete Hindi translation.
+Data is local to your browser. Reflection text is excluded from export; timestamps and task responses are included in JSON, and recipients must handle them with consent. Reasoning exports contain only structured choices, confidence, disclosed assistance and timestamps; not free-text prompts. First-case aggregate evidence excludes repeated and externally aided cases. No personally identifying data is required. Educator results are session-level, not unique students, and exported answers can be modified; reconciliation is not proof of authorship. English task content has optional Hindi guidance, not a complete Hindi translation.
 
 ## Research and prior work
 - Bastani et al. (2025), [Generative AI without guardrails can harm learning](https://doi.org/10.1073/pnas.2422633122).
@@ -47,7 +51,7 @@ Data is local to your browser. Reflection text is excluded from export; timestam
 - [HEPI 2026 Student GenAI Survey](https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/).
 - [Agarwal et al., retrieval practice systematic review](https://eric.ed.gov/?id=EJ1319572).
 
-This replaces the earlier ConstructEd notice-literacy concept in the root app. [Original exercise remains available](./constructed-practice.html) and Git history is preserved. AI assistance was used for ideation, implementation, authored practice drafts, tests and documentation. Real-world learning effectiveness has not been established. No fabricated feedback, clinical or intelligence claims, or human learning results.
+This replaces the earlier ConstructEd notice-literacy concept in the root app. [Original exercise remains available](./constructed-practice.html) and Git history is preserved. AI assistance was used for ideation, implementation, authored practice drafts, tests and documentation. Real-world learning effectiveness has not been established. No fabricated feedback or clinical/intelligence claims. A single consented adult practice session is reported in aggregate only in [initial pilot](SKILLBACK_PILOT.md); it does not establish human learning gains or causality.
 
 ## Competition
 [ConstructEd 2026](https://constructed-2026.devpost.com/) allows prior work and requires a project write-up; the stated deadline is Dec 28 at 11:45 PM CST (Dec 29 at 11:15 AM IST). The entrant must review the description and actually submit on Devpost. This repository is not itself a submission.

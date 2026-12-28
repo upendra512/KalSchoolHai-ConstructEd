@@ -144,3 +144,12 @@ The challenge [published scoring](https://constructed-2026.devpost.com/) weights
 ## Evaluation priority
 
 For judging, four proof objects are more useful than additional menus: (1) live preflight example; (2) live matched assessment/report; (3) passed CI including actual extension origin; (4) genuine adult usability feedback when available. Final Devpost submission still requires entrant review, eligibility and filing. The official deadline is 29 Dec 2026 11:15 AM IST; gallery publication may expose additional projects before/after closing.
+
+## V3 response to the competitive research
+
+- FaultLine and TraceMind emphasize reasoning diagnostics and repair. SkillBack now locks the answer before revealing a distinct authored rationale tier, shows answer/rationale alignment separately, and records a prediction before each counterexample reveal. Fresh transfer cases test the same underlying principle in a new context. This is broader across six everyday domains but does not match their specialized prerequisite tracing depth.
+- StudyReceipt and ReasonMap motivate transparent evidence. The new reasoning export replays immutable ordered events, rejects invalid choice keys and inconsistent grades, and excludes repeated exposures and externally aided pairs from first-case summaries. It is not an authorship or anti-cheating guarantee.
+- Scholar OS highlights accessible local AI: the versioned app-shell cache supports offline reload of the core supervised model and learning labs after the first successful online load. It is not a claim of offline Gemini Nano on all devices.
+- The preflight model now abstains on repeated single-feature inputs; the original small synthetic holdout is unchanged.
+- [One consented adult session](SKILLBACK_PILOT.md) provides an initial descriptive example. It shows why the phases should be separated, not causal harm, intelligence decline, or a verified learning improvement.
+- Our differentiating loop remains before-use prompt preflight → independent/assisted/transfer evidence → reasoning/repair → later retrieval. We do not assert that the entire system is objectively better than every other entry; the rubric and final judging belong to the organizers.
