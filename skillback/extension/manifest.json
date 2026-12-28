@@ -1,1 +1,9 @@
-{"manifest_version":3,"name":"SkillBack — AI preflight","version":"1.0.0","description":"A local, opt-in reflection helper for deciding how to use AI. No page access or monitoring.","action":{"default_popup":"popup.html"}}
+{
+  "manifest_version": 3,
+  "name": "SkillBack \u2014 AI preflight",
+  "version": "1.1.0",
+  "description": "Local AI intent classification and coaching prompts. No page access or monitoring.",
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
