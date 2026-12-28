@@ -77,6 +77,25 @@ def verify(page):
     expect(page.locator("#bounded-prompt")).to_have_value(__import__("re").compile("Understand joins"))
     page.locator("#advisor-allowed").uncheck()
     expect(page.get_by_role("heading",name="AI not permitted")).to_be_visible()
+    page.locator('a[href="#preflight"]').click()
+    page.locator("#pf-prompt").fill("write my entire essay for me")
+    page.get_by_role("button",name="Analyse request").click()
+    expect(page.locator("#pf-output")).to_contain_text("AI not permitted")
+    page.locator("#pf-allowed").check()
+    page.locator("#pf-attempt").fill("My own outline")
+    page.get_by_role("button",name="Analyse request").click()
+    expect(page.locator("#pf-output")).to_contain_text("Outsources the core task")
+    assert "My own outline" in page.locator("#pf-rewrite").input_value()
+    page.get_by_role("button",name="Check browser support").click()
+    expect(page.locator("#pf-model-status")).to_contain_text("Browser model:")
+    # Exercise unavailable provider in a controlled environment; does not download models.
+    page.evaluate("Object.defineProperty(window,'LanguageModel',{value:undefined,configurable:true})")
+    page.get_by_role("button",name="Generate local question").click()
+    expect(page.locator("#pf-generated")).to_contain_text("unavailable")
+    page.locator("#pf-allowed").uncheck()
+    expect(page.locator("#pf-rewrite")).to_have_count(0)
+    page.get_by_role("button",name="Generate local question").click()
+    expect(page.locator("#pf-generated")).to_contain_text("Confirm AI is permitted")
     page.locator('a[href="#evidence"]').click()
     page.locator("#habit").fill("private fixture")
     page.get_by_role("button",name="Save reflection").click()
@@ -99,12 +118,12 @@ def verify(page):
     page.locator('[data-action="start"][data-domain="logic"]').click()
     answer("baseline",external=True)
     assert page.evaluate("JSON.parse(localStorage.getItem('skillback-v1')).sessions.at(-1).records[0].external") is True
-    for p in ("home","lab","recovery","advisor","evidence","educator","research"):
+    for p in ("home","lab","recovery","preflight","advisor","evidence","educator","research"):
         page.locator(f'a[href="#{p}"]').first.click()
         page.set_viewport_size({"width":390,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),f"mobile overflow on {p}"
     assert errors==[],errors
-    print("PASS: six domains; responsive desktop/mobile; full baseline/assisted/transfer/recovery/delayed flow; persisted help; advisor; export and educator import; Hindi guidance; external-use flag; no JS errors.")
+    print("PASS: six domains; responsive desktop/mobile; full baseline/assisted/transfer/recovery/delayed flow; persisted help; advisor; AI preflight and unavailable model fallback; export and educator import; Hindi guidance; external-use flag; no JS errors.")
 
 try:
     with sync_playwright() as p:
