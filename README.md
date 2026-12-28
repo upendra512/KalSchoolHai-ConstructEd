@@ -1,18 +1,52 @@
-# Kal School Hai? — ConstructEd
-Bilingual practice for reading official school notices: source, date and class applicability. This standalone module extends earlier Kal School Hai? work, which was submitted separately to Winter Hacks. See [disclosure and submission notes](CONSTRUCTED.md) and the [original project](https://github.com/upendra512/kal-school-hai).
+# SkillBack — AI Independence Lab
+**ConstructEd 2026 | Zero-cost, privacy-first learning prototype.**
+
+[Open the live application](https://upendra512.github.io/KalSchoolHai-ConstructEd/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md)
+
+AI assistance can improve immediate output without necessarily improving independent capability. SkillBack offers a structured way to explore that difference and practise independent skills. It is neither a cheating detector nor an IQ/clinical assessment.
 
 ## Try it
-Open `constructed-practice.html` in a browser. No backend, sign-up or network calls are required for the quiz. The historical order is not current school closure advice.
+1. Choose one of six skill domains.
+2. Complete two independent baseline tasks. No in-app hints are available.
+3. Try two matched assisted-practice tasks: choose a guiding question, hint, scaffold, worked answer, or none. All help is authored; it is not a live AI model.
+4. Complete two new independent transfer tasks. Self-report any external AI use; those attempts are excluded from independent scores.
+5. Review the transparent score contrast; try the two distinct recovery forms.
+6. Return after 24 hours for delayed retention tasks. The app never accelerates real retention.
+7. Explore the delegation advisor, optional private reflection and export your evidence. The educator view recalculates results from explicitly imported JSON files.
 
-## Verify
-- `node test_logic.cjs` — deterministic DOM-stub logic checks.
-- `python test_practice.py` — optional Playwright browser smoke test (requires the Playwright package and Chromium browser). Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` only if using an installed executable.
+## Architecture
+Dependency-free native JavaScript ES modules, accessible responsive HTML/CSS, local storage, deterministic assessment logic. The app makes no requests to an AI provider and needs no login, database, subscription or credit card. This choice supports reproducible static hosting under a zero-money constraint.
 
-Human learning outcomes have not been measured; no fabricated user feedback or deployment claim. The full historical project is linked above.
+- `skillback/content.mjs`: 12 original matched task families × 5 variants = 60 tasks.
+- `skillback/engine.mjs`: immutable event records, assistance disclosure, delayed gate, scoring, recommendations, evidence validation/export.
+- `skillback/app.mjs`: learner lab, skill recovery, advisor, dashboard, educator import and research.
+- `skillback/style.css`: responsive futuristic dashboard.
+- `skillback/extension/`: optional, no-host-permissions manual preflight popup; not a published extension.
+- `skillback/tests/`: unit/content/integrity and real browser smoke tests.
 
-## New review and release check
-The final screen includes the correct answer and explanation for each question in English or Hindi. The selected response is locked and progress is labeled for assistive technologies.
-Run `node test_logic.cjs && node test_review.cjs`. Both pass locally. The real mobile Chromium browser smoke test passed on [GitHub Actions](https://github.com/upendra512/KalSchoolHai-ConstructEd/actions/runs/52164007907). Live deployed language switching and answer feedback were also verified.
-See [demo runbook](DEMO_RUNBOOK.md) for a two-minute real recording plan.
+## Run locally
+```sh
+python -m http.server 8765
+# open http://localhost:8765/
+node --test skillback/tests/engine.test.mjs
+python -m pip install playwright
+python -m playwright install chromium
+python skillback/tests/browser.py
+```
+The test suite never uses a paid provider. The browser script runs real scripted fixtures, not human learners, and advances its test clock to exercise the retention gate. It is not a measured 24-hour outcome.
 
-[Try the live practice](https://upendra512.github.io/KalSchoolHai-ConstructEd/constructed-practice.html) · [Submission write-up](SUBMISSION_READY.md). Run `python record_demo.py` with Playwright Chromium installed to record the automated browser walkthrough (not human feedback).
+## Measurement
+Assisted score includes solution-exposed tasks. Independently scored attempts require no recorded assistance and no self-reported external AI. A full score contrast requires two eligible items in each of baseline, assisted and transfer. Gap = assisted − transfer percentage points; independent change = transfer − baseline. The gap is descriptive, **not causal evidence of AI dependency**. Two tasks per phase do not establish mastery; difficulty equivalence is author-designed, not empirically validated. Confidence Brier score is descriptive. The device clock, repeated forms and intervening practice can affect results. No supervision or monitoring can establish whether the learner used outside help.
+
+Data is local to your browser. Reflection text is excluded from export; timestamps and task responses are included in JSON, and recipients must handle them with consent. No personally identifying data is required. Educator results are session-level, not unique students, and exported answers can be modified; reconciliation is not proof of authorship. English task content has optional Hindi guidance, not a complete Hindi translation.
+
+## Research and prior work
+- Bastani et al. (2025), [Generative AI without guardrails can harm learning](https://doi.org/10.1073/pnas.2422633122).
+- [OECD Digital Education Outlook 2026](https://www.oecd.org/en/publications/oecd-digital-education-outlook-2026_062a7394-en.html).
+- [HEPI 2026 Student GenAI Survey](https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/).
+- [Agarwal et al., retrieval practice systematic review](https://eric.ed.gov/?id=EJ1319572).
+
+This replaces the earlier ConstructEd notice-literacy concept in the root app. [Original exercise remains available](./constructed-practice.html) and Git history is preserved. AI assistance was used for ideation, implementation, authored practice drafts, tests and documentation. Real-world learning effectiveness has not been established. No fabricated feedback, clinical or intelligence claims, or human learning results.
+
+## Competition
+[ConstructEd 2026](https://constructed-2026.devpost.com/) allows prior work and requires a project write-up; the stated deadline is Dec 28 at 11:45 PM CST (Dec 29 at 11:15 AM IST). The entrant must review the description and actually submit on Devpost. This repository is not itself a submission.
