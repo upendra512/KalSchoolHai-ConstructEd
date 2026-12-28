@@ -125,3 +125,13 @@ export function loadState(storage){
  }catch{return fresh()}
 }
 export function storeState(storage,state){try{storage.setItem(STORE,JSON.stringify(state));return true}catch{return false}}
+
+// Produce a bounded, editable prompt for the learner to copy into an allowed AI
+// tool. No prompt is sent by SkillBack. The learner remains responsible for rules.
+export function boundedPrompt(task,goal,allowed,attempt=''){
+ if(allowed!==true)return null;
+ if(typeof task!=='string'||typeof goal!=='string'||typeof attempt!=='string')throw Error('Invalid prompt fields');
+ const clean=v=>v.trim().slice(0,400).replace(/[\u0000-\u001f]/g,' ');
+ if(!clean(task)||!clean(goal))return null;
+ return ['I am learning: '+clean(goal)+'.','Task: '+clean(task)+'.','My own attempt: '+(clean(attempt)||'Not yet; help me identify a first step without solving the task')+'.','Act as a coach. Ask one question or give one conceptual hint at a time. Do not produce a final answer, complete my assessed work, or write a full solution. Help me check my reasoning and give a new practice problem after I can explain it.'].join('\n');
+}
