@@ -1,7 +1,7 @@
 # SkillBack — AI Independence Lab
 **ConstructEd 2026 | Zero-cost, privacy-first learning prototype.**
 
-[Open the live application](https://upendra512.github.io/SkillBack/) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [Initial adult pilot](SKILLBACK_PILOT.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md) · [Live reviewer guide](SKILLBACK_REVIEWER.md)
+[Open the live application](https://upendra512.github.io/SkillBack/) · [Narrated demo (2:40)](https://github.com/upendra512/SkillBack/releases/tag/v3.2.0) · [Submission write-up](SUBMISSION_READY.md) · [Evaluation protocol](SKILLBACK_EVALUATION.md) · [Initial adult pilot](SKILLBACK_PILOT.md) · [AI model card](SKILLBACK_AI_MODEL.md) · [Competitive landscape](SKILLBACK_COMPETITORS.md) · [Live reviewer guide](SKILLBACK_REVIEWER.md)
 
 AI assistance can improve immediate output without necessarily improving independent capability. SkillBack offers a structured way to explore that difference and practise independent skills. It is neither a cheating detector nor an IQ/clinical assessment.
 
