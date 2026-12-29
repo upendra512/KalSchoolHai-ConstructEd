@@ -26,13 +26,15 @@ AI assistance supported project design, code, tests, draft questions and documen
 - [x] Automated regression and real-browser checks
 - [x] Actual supervised AI and installed extension verification
 - [x] Competitive landscape refreshed: 100 distinct indexed candidates across two passes; official gallery unpublished
-- [ ] Video work paused at entrant request; earlier walkthrough shows the previous build
-- [ ] Optional demo video upload (the official rules require the project write-up; the demo video is suggested, not mandatory)
+- [x] Fresh 2:40, 1080p narrated V3.2 demo recorded from live application captures, with scripted observations distinguished from the consented aggregate pilot
+- [x] Public demo MP4 and SRT captions published on [GitHub release v3.2.0](https://github.com/upendra512/SkillBack/releases/tag/v3.2.0). The final Devpost entry still requires authentication and submission.
 - [ ] Entrant review, competition eligibility/attestations and final Devpost submission
 - [x] One consented adult practice session, aggregate only; no causal or learning-gain claim
 - [ ] Additional adult feedback and real 24-hour delayed results
 
 ## Links
+- Public narrated demo: https://github.com/upendra512/SkillBack/releases/download/v3.2.0/SkillBack_V3.2_ConstructEd_Demo.mp4
+- Demo release and captions: https://github.com/upendra512/SkillBack/releases/tag/v3.2.0
 - Live reviewer guide: https://github.com/upendra512/SkillBack/blob/main/SKILLBACK_REVIEWER.md
 - AI model card: https://github.com/upendra512/SkillBack/blob/main/SKILLBACK_AI_MODEL.md
 - Competitor review: https://github.com/upendra512/SkillBack/blob/main/SKILLBACK_COMPETITORS.md
